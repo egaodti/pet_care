@@ -144,15 +144,6 @@ export default function CareGuide() {
             <p className="kicker" id="checklist-pet">For your {pet}</p>
             <h2 id="checklist-title">Today’s care checklist</h2>
             <p>Check off the little things as you go.</p>
-            <div className="arrival-field">
-              <label htmlFor="arrival-time">Expected store arrival</label>
-              <input
-                id="arrival-time"
-                type="time"
-                value={arrivalTime}
-                onChange={event => updateChecklist(() => ({ arrivalTime: event.target.value }))}
-              />
-            </div>
           </div>
           <div className="tasks">
             {tasks.map((task, index) => (
@@ -165,6 +156,15 @@ export default function CareGuide() {
                 <span>{task}</span>
               </label>
             ))}
+            <div className="arrival-field">
+              <label htmlFor="arrival-time">Expected store arrival</label>
+              <input
+                id="arrival-time"
+                type="time"
+                value={arrivalTime}
+                onChange={event => updateChecklist(() => ({ arrivalTime: event.target.value }))}
+              />
+            </div>
             <p className="progress" role="status">{done} of {tasks.length} done</p>
           </div>
         </div>
