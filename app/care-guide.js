@@ -40,30 +40,39 @@ function storageKey(pet) {
   return `good-company-checklist-${pet}`;
 }
 
+const emptyChecklist = { checked: [], arrivalTime: "" };
+
 function readChecklist(pet, day) {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey(pet)));
     if (saved?.day === day && Array.isArray(saved.checked)) {
-      return saved.checked;
+      return {
+        checked: saved.checked,
+        arrivalTime: typeof saved.arrivalTime === "string" ? saved.arrivalTime : "",
+      };
     }
   } catch {
     // A blocked storage API or malformed entry starts with an empty checklist.
   }
-  return [];
+  return emptyChecklist;
+}
+
+function readChecklists(day) {
+  return {
+    day,
+    dog: readChecklist("dog", day),
+    cat: readChecklist("cat", day),
+  };
 }
 
 export default function CareGuide() {
   const [pet, setPet] = useState("dog");
-  const [checklists, setChecklists] = useState({ day: null, dog: [], cat: [] });
+  const [checklists, setChecklists] = useState({ day: null, dog: emptyChecklist, cat: emptyChecklist });
 
   useEffect(() => {
     function refreshDay() {
       const day = localDay();
-      setChecklists(current => current.day === day ? current : {
-        day,
-        dog: readChecklist("dog", day),
-        cat: readChecklist("cat", day),
-      });
+      setChecklists(current => current.day === day ? current : readChecklists(day));
     }
 
     refreshDay();
@@ -72,25 +81,27 @@ export default function CareGuide() {
   }, []);
 
   const { tips, tasks } = pets[pet];
-  const checked = checklists[pet];
+  const { checked, arrivalTime } = checklists[pet];
   const done = tasks.filter((_, index) => checked[index] === true).length;
 
-  function updateTask(index, isChecked) {
+  function updateChecklist(update) {
     const day = localDay();
-    const current = checklists.day === day ? checklists : {
-      day,
-      dog: readChecklist("dog", day),
-      cat: readChecklist("cat", day),
-    };
-    const nextChecked = tasks.map((_, position) => (
-      position === index ? isChecked : current[pet][position] === true
-    ));
-    setChecklists({ ...current, [pet]: nextChecked });
+    const current = checklists.day === day ? checklists : readChecklists(day);
+    const next = { ...current[pet], ...update(current[pet]) };
+    setChecklists({ ...current, [pet]: next });
     try {
-      localStorage.setItem(storageKey(pet), JSON.stringify({ day, checked: nextChecked }));
+      localStorage.setItem(storageKey(pet), JSON.stringify({ day, ...next }));
     } catch {
       // Changes remain available during this visit when storage is blocked.
     }
+  }
+
+  function updateTask(index, isChecked) {
+    updateChecklist(current => ({
+      checked: tasks.map((_, position) => (
+        position === index ? isChecked : current.checked[position] === true
+      )),
+    }));
   }
 
   return (
@@ -133,6 +144,15 @@ export default function CareGuide() {
             <p className="kicker" id="checklist-pet">For your {pet}</p>
             <h2 id="checklist-title">Today’s care checklist</h2>
             <p>Check off the little things as you go.</p>
+            <div className="arrival-field">
+              <label htmlFor="arrival-time">Expected store arrival</label>
+              <input
+                id="arrival-time"
+                type="time"
+                value={arrivalTime}
+                onChange={event => updateChecklist(() => ({ arrivalTime: event.target.value }))}
+              />
+            </div>
           </div>
           <div className="tasks">
             {tasks.map((task, index) => (

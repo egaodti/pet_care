@@ -54,6 +54,17 @@ h3 { font-size: 1.55rem; line-height: 1.15; letter-spacing: -.025em; }
 .checklist { padding-block: 60px; }
 .checklist-panel { display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px; padding: clamp(22px, 4.5vw, 49px); background: #e4edcf; border: 1px solid #d6e1bd; border-radius: 22px; }
 .checklist-panel p { color: var(--muted); }
+.arrival-field { display: grid; justify-items: start; gap: 6px; margin-top: 19px; }
+.arrival-field label { font-size: .9rem; font-weight: 650; }
+.arrival-field input {
+  width: min(100%, 12rem);
+  min-height: 42px;
+  padding: 7px 12px;
+  border: 1px solid #b7c6a5;
+  border-radius: 9px;
+  background: #f8faef;
+  color: var(--ink);
+}
 .tasks { display: grid; align-content: start; gap: 8px; }
 .tasks label { display: flex; align-items: center; gap: 12px; padding: 10px 13px; border: 1px solid #d6e1bd; border-radius: 9px; background: #f8faef; cursor: pointer; }
 .tasks input { width: 17px; height: 17px; accent-color: var(--ink); margin: 0; flex: none; }
